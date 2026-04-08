@@ -1,12 +1,12 @@
 package ru.anikeeva.bookdepository;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
 import android.widget.TextView;
-import android.widget.Toast;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -31,6 +31,12 @@ public class BookListFragment extends Fragment {
         return view;
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        updateUI();
+    }
+
     private void updateUI() {
         BookLab bookLab = BookLab.get(getActivity());
         List<Book> books = bookLab.getBooks();
@@ -44,7 +50,7 @@ public class BookListFragment extends Fragment {
     }
 
     // ViewHolder
-    private class BookHolder extends RecyclerView.ViewHolder {
+    private class BookHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
         private Book mBook;
         private TextView mTitleTextView;
         private TextView mDateTextView;
@@ -52,32 +58,27 @@ public class BookListFragment extends Fragment {
 
         public BookHolder(LayoutInflater inflater, ViewGroup parent) {
             super(inflater.inflate(R.layout.list_item_book, parent, false));
+            itemView.setOnClickListener(this);
 
             mTitleTextView = itemView.findViewById(R.id.list_item_book_title_text_view);
             mDateTextView = itemView.findViewById(R.id.list_item_book_date_text_view);
             mReadedCheckBox = itemView.findViewById(R.id.list_item_book_readed_check_box);
-
-            // Добавляем слушатель нажатия на элемент списка
-            itemView.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    // Показываем всплывающее сообщение с названием книги
-                    Toast.makeText(v.getContext(),
-                            "Книга: " + mBook.getTitle(),
-                            Toast.LENGTH_SHORT).show();
-                }
-            });
         }
 
         public void bind(Book book) {
             mBook = book;
-
             mTitleTextView.setText(mBook.getTitle());
 
             SimpleDateFormat sdf = new SimpleDateFormat("dd.MM.yyyy", Locale.getDefault());
             mDateTextView.setText(sdf.format(mBook.getDate()));
 
             mReadedCheckBox.setChecked(mBook.isReaded());
+        }
+
+        @Override
+        public void onClick(View v) {
+            Intent intent = BookActivity.newIntent(getActivity(), mBook.getId());
+            startActivity(intent);
         }
     }
 

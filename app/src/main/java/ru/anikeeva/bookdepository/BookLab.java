@@ -3,6 +3,7 @@ package ru.anikeeva.bookdepository;
 import android.content.Context;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public class BookLab {
     private static BookLab sBookLab;
@@ -31,5 +32,15 @@ public class BookLab {
 
     public List<Book> getBooks() {
         return mBooks;
+    }
+
+    // Метод для получения книги по ID
+    public Book getBook(UUID id) {
+        for (Book book : mBooks) {
+            if (book.getId().equals(id)) {
+                return book;
+            }
+        }
+        return null;
     }
 }
