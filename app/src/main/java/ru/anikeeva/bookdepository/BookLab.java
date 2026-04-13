@@ -9,20 +9,16 @@ public class BookLab {
     private static BookLab sBookLab;
     private List<Book> mBooks;
 
-    // Закрытый конструктор
     private BookLab(Context context) {
         mBooks = new ArrayList<>();
-        // Генерируем 100 тестовых книг
-        for (int i = 0; i < 100; i++) {
+        // Добавляем тестовые книги
+        for (int i = 0; i < 5; i++) {
             Book book = new Book();
-            book.setTitle("Книга " + i);
-            // Для каждого второго объекта устанавливаем признак прочтения
-            book.setReaded(i % 2 == 0);
+            book.setTitle("Книга " + (i + 1));
             mBooks.add(book);
         }
     }
 
-    // Метод для получения экземпляра синглетного класса
     public static BookLab get(Context context) {
         if (sBookLab == null) {
             sBookLab = new BookLab(context);
@@ -34,7 +30,6 @@ public class BookLab {
         return mBooks;
     }
 
-    // Метод для получения книги по ID
     public Book getBook(UUID id) {
         for (Book book : mBooks) {
             if (book.getId().equals(id)) {
@@ -42,5 +37,14 @@ public class BookLab {
             }
         }
         return null;
+    }
+
+    public void addBook(Book book) {
+        mBooks.add(book);
+    }
+
+    // Добавьте этот метод для удаления книги
+    public void deleteBook(Book book) {
+        mBooks.remove(book);
     }
 }

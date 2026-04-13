@@ -4,13 +4,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentActivity;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 import androidx.viewpager2.widget.ViewPager2;
 import java.util.List;
 import java.util.UUID;
+import androidx.appcompat.app.AppCompatActivity;
 
-public class BookPagerActivity extends FragmentActivity {
+public class BookPagerActivity extends AppCompatActivity {
 
     private static final String EXTRA_BOOK_ID = "ru.anikeeva.bookdepository.book_id";
 
