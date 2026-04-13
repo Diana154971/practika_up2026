@@ -1,23 +1,22 @@
 package ru.anikeeva.bookdepository;
 
+import android.content.ContentValues;
 import android.content.Context;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import ru.anikeeva.bookdepository.database.BookBaseHelper;
+import ru.anikeeva.bookdepository.database.BookCursorWrapper;
+import ru.anikeeva.bookdepository.database.BookDbSchema.BookTable;
+
 public class BookLab {
     private static BookLab sBookLab;
-    private List<Book> mBooks;
-
-    private BookLab(Context context) {
-        mBooks = new ArrayList<>();
-        // Добавляем тестовые книги
-        for (int i = 0; i < 5; i++) {
-            Book book = new Book();
-            book.setTitle("Книга " + (i + 1));
-            mBooks.add(book);
-        }
-    }
+    private Context mContext;
+    private SQLiteDatabase mDatabase;
 
     public static BookLab get(Context context) {
         if (sBookLab == null) {
@@ -26,25 +25,87 @@ public class BookLab {
         return sBookLab;
     }
 
-    public List<Book> getBooks() {
-        return mBooks;
+    private BookLab(Context context) {
+        mContext = context.getApplicationContext();
+        mDatabase = new BookBaseHelper(mContext).getWritableDatabase();
     }
 
-    public Book getBook(UUID id) {
-        for (Book book : mBooks) {
-            if (book.getId().equals(id)) {
-                return book;
-            }
-        }
-        return null;
-    }
-
+    // Добавление книги
     public void addBook(Book book) {
-        mBooks.add(book);
+        ContentValues values = getContentValues(book);
+        mDatabase.insert(BookTable.NAME, null, values);
     }
 
-    // Добавьте этот метод для удаления книги
+    // Обновление книги
+    public void updateBook(Book book) {
+        String uuidString = book.getId().toString();
+        ContentValues values = getContentValues(book);
+        mDatabase.update(BookTable.NAME, values,
+                BookTable.Cols.UUID + " = ?",
+                new String[]{uuidString});
+    }
+
+    // Удаление книги
     public void deleteBook(Book book) {
-        mBooks.remove(book);
+        String uuidString = book.getId().toString();
+        mDatabase.delete(BookTable.NAME, BookTable.Cols.UUID + " = ?", new String[]{uuidString});
+    }
+
+    // Получение списка всех книг
+    public List<Book> getBooks() {
+        List<Book> books = new ArrayList<>();
+        BookCursorWrapper cursor = queryBooks(null, null);
+
+        try {
+            cursor.moveToFirst();
+            while (!cursor.isAfterLast()) {
+                books.add(cursor.getBook());
+                cursor.moveToNext();
+            }
+        } finally {
+            cursor.close();
+        }
+        return books;
+    }
+
+    // Получение книги по ID
+    public Book getBook(UUID id) {
+        BookCursorWrapper cursor = queryBooks(
+                BookTable.Cols.UUID + " = ?",
+                new String[]{id.toString()}
+        );
+        try {
+            if (cursor.getCount() == 0) {
+                return null;
+            }
+            cursor.moveToFirst();
+            return cursor.getBook();
+        } finally {
+            cursor.close();
+        }
+    }
+
+    // Выполнение запроса
+    private BookCursorWrapper queryBooks(String whereClause, String[] whereArgs) {
+        Cursor cursor = mDatabase.query(
+                BookTable.NAME,
+                null,
+                whereClause,
+                whereArgs,
+                null,
+                null,
+                null
+        );
+        return new BookCursorWrapper(cursor);
+    }
+
+    // Преобразование Book в ContentValues
+    private static ContentValues getContentValues(Book book) {
+        ContentValues values = new ContentValues();
+        values.put(BookTable.Cols.UUID, book.getId().toString());
+        values.put(BookTable.Cols.TITLE, book.getTitle());
+        values.put(BookTable.Cols.DATE, book.getDate().getTime());
+        values.put(BookTable.Cols.READED, book.isReaded() ? 1 : 0);
+        return values;
     }
 }

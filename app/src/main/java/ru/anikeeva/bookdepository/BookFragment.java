@@ -155,6 +155,7 @@ public class BookFragment extends Fragment {
     public void onPause() {
         super.onPause();
         Log.d(TAG, "onPause() вызван");
+        BookLab.get(getActivity()).updateBook(mBook);  // Сохраняем изменения в БД
     }
 
     @Override

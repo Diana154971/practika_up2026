@@ -5,22 +5,47 @@
     android:orientation="vertical"
     android:padding="16dp">
 
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Название книги"
+        android:textSize="14sp"
+        android:textColor="@android:color/darker_gray"
+        android:layout_marginBottom="8dp" />
+
     <EditText
         android:id="@+id/book_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Название книги" />
+        android:hint="Введите название..."
+        android:textSize="18sp"
+        android:padding="12dp"
+        android:background="@android:drawable/editbox_background"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        android:layout_marginBottom="24dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Дата добавления"
+        android:textSize="14sp"
+        android:textColor="@android:color/darker_gray"
+        android:layout_marginBottom="8dp" />
 
     <Button
         android:id="@+id/book_date"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Дата" />
+        android:layout_marginBottom="24dp"
+        style="?android:attr/buttonStyle" />
 
     <CheckBox
         android:id="@+id/book_readed"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Прочтена?" />
+        android:text="Прочтена"
+        android:textSize="16sp"
+        android:padding="8dp" />
 
 </LinearLayout>

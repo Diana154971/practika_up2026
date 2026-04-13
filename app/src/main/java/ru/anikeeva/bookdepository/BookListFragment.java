@@ -34,7 +34,6 @@ public class BookListFragment extends Fragment {
             subtitle = null;
         }
 
-        // ИСПРАВЛЕНО: добавлена проверка на null
         AppCompatActivity activity = (AppCompatActivity) getActivity();
         if (activity != null) {
             ActionBar actionBar = activity.getSupportActionBar();
@@ -68,7 +67,7 @@ public class BookListFragment extends Fragment {
         inflater.inflate(R.menu.fragment_book_list, menu);
 
         MenuItem subtitleItem = menu.findItem(R.id.menu_item_show_subtitle);
-        if (subtitleItem != null) {  // ИСПРАВЛЕНО: добавлена проверка
+        if (subtitleItem != null) {
             if (mSubtitleVisible) {
                 subtitleItem.setTitle(R.string.hide_subtitle);
             } else {
@@ -112,7 +111,6 @@ public class BookListFragment extends Fragment {
             mBookRecyclerView.setAdapter(mAdapter);
         } else {
             mAdapter.setBooks(books);
-            mAdapter.notifyDataSetChanged();
         }
         updateSubtitle();
     }
@@ -160,6 +158,7 @@ public class BookListFragment extends Fragment {
 
         public void setBooks(List<Book> books) {
             mBooks = books;
+            notifyDataSetChanged();
         }
 
         @Override
