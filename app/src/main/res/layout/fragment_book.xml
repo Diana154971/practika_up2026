@@ -5,47 +5,48 @@
     android:orientation="vertical"
     android:padding="16dp">
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Название книги"
-        android:textSize="14sp"
-        android:textColor="@android:color/darker_gray"
-        android:layout_marginBottom="8dp" />
-
     <EditText
         android:id="@+id/book_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Введите название..."
+        android:hint="Название книги"
         android:textSize="18sp"
         android:padding="12dp"
-        android:background="@android:drawable/editbox_background"
-        android:focusable="true"
-        android:focusableInTouchMode="true"
-        android:layout_marginBottom="24dp" />
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Дата добавления"
-        android:textSize="14sp"
-        android:textColor="@android:color/darker_gray"
-        android:layout_marginBottom="8dp" />
+        android:layout_marginBottom="16dp" />
 
     <Button
         android:id="@+id/book_date"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="24dp"
-        style="?android:attr/buttonStyle" />
+        android:layout_marginBottom="16dp"
+        android:text="Выбрать дату" />
 
     <CheckBox
         android:id="@+id/book_readed"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Прочтена"
+        android:text="Прочитана"
         android:textSize="16sp"
-        android:padding="8dp" />
+        android:padding="8dp"
+        android:layout_marginBottom="16dp" />
+
+    <!-- Кнопка для поиска в браузере -->
+    <Button
+        android:id="@+id/book_search"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Открыть книгу в браузере"
+        android:drawableLeft="@android:drawable/ic_menu_search"
+        android:padding="12dp"
+        android:layout_marginBottom="8dp" />
+
+    <!-- Кнопка для отправки отчёта -->
+    <Button
+        android:id="@+id/book_report"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Отправить отчёт"
+        android:drawableLeft="@android:drawable/ic_menu_share"
+        android:padding="12dp" />
 
 </LinearLayout>

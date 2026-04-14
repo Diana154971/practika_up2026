@@ -6,4 +6,19 @@
     <string name="show_subtitle">Показать подзаголовок</string>
     <string name="hide_subtitle">Скрыть подзаголовок</string>
     <string name="subtitle_format">%1$d книг</string>
+    <!-- Новая кнопка для отчёта -->
+    <string name="book_report_text">Отправить отчёт о прочтении</string>
+    <!-- Форматная строка для отчёта -->
+    <string name="book_report">%1$s\nКнига была запланирована к прочтению %2$s и %3$s</string>
+    <!-- Статус прочтения -->
+    <string name="book_report_readed">Книга прочитана</string>
+    <string name="book_report_unreaded">Книга не прочитана</string>
+    <!-- Тема письма и заголовок выбора -->
+    <string name="book_report_subject">BookDepository: отчёт о прочтении</string>
+    <string name="send_report">Отправить отчёт о прочтении через</string>
+    <string name="share_report">Поделиться отчётом</string>
+    <string name="no_app_to_send">Нет приложений для отправки сообщений</string>
+    <string name="book_search_button">Открыть книгу в браузере</string>
+    <string name="empty_title_error">Сначала введите название книги</string>
+    <string name="no_browser_error">Не найдено приложение для открытия браузера</string>
 </resources>
