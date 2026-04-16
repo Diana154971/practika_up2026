@@ -46,4 +46,9 @@ public class Book {
     public void setReaded(boolean readed) {
         mReaded = readed;
     }
+
+    // ДОБАВЛЕННЫЙ МЕТОД для получения имени файла фотографии
+    public String getPhotoFilename() {
+        return "IMG_" + getId().toString() + ".jpg";
+    }
 }

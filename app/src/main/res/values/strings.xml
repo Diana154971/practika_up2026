@@ -21,4 +21,8 @@
     <string name="book_search_button">Открыть книгу в браузере</string>
     <string name="empty_title_error">Сначала введите название книги</string>
     <string name="no_browser_error">Не найдено приложение для открытия браузера</string>
+    <!-- Подписи для полей книги -->
+    <string name="book_title_label">Название книги</string>
+    <string name="book_title_hint">Введите название книги</string>
+    <string name="tap_to_close">Нажмите для закрытия</string>
 </resources>

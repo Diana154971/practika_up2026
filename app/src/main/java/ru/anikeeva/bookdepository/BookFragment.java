@@ -3,8 +3,11 @@ package ru.anikeeva.bookdepository;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.MediaStore;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Log;
@@ -18,13 +21,22 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
 import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.Toast;
+
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
+
+import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 import java.util.UUID;
+
+import android.Manifest;
 
 public class BookFragment extends Fragment {
 
@@ -32,13 +44,18 @@ public class BookFragment extends Fragment {
     private static final String ARG_BOOK_ID = "book_id";
     private static final String DIALOG_DATE = "DialogDate";
     private static final int REQUEST_DATE = 0;
+    private static final int REQUEST_PHOTO = 1; // Новый код запроса для камеры
+    private static final int REQUEST_CAMERA_PERMISSION = 2;
 
     private Book mBook;
+    private File mPhotoFile; // Файл для фотографии
+
     private EditText mTitleField;
     private Button mDateButton;
     private CheckBox mReadedCheckBox;
     private Button mReportButton;
-    private Button mSearchButton; // Новая кнопка для поиска в браузере
+    private ImageView mPhotoButton; // Кнопка камеры
+    private ImageView mPhotoView; // ImageView для отображения фото
 
     public static BookFragment newInstance(UUID bookId) {
         Bundle args = new Bundle();
@@ -56,6 +73,7 @@ public class BookFragment extends Fragment {
 
         UUID bookId = (UUID) getArguments().getSerializable(ARG_BOOK_ID);
         mBook = BookLab.get(getActivity()).getBook(bookId);
+        mPhotoFile = BookLab.get(getActivity()).getPhotoFile(mBook);
     }
 
     @Override
@@ -67,13 +85,10 @@ public class BookFragment extends Fragment {
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.menu_item_delete_book) {
-            // Удаляем книгу из BookLab
             BookLab.get(getActivity()).deleteBook(mBook);
-            // Закрываем текущую активность
             getActivity().finish();
             return true;
         } else if (item.getItemId() == R.id.menu_item_share_report) {
-            // Отправляем отчёт о книге
             String report = getBookReport();
             if (report != null && !report.isEmpty()) {
                 Intent shareIntent = new Intent(Intent.ACTION_SEND);
@@ -110,7 +125,6 @@ public class BookFragment extends Fragment {
             public void afterTextChanged(Editable s) {}
         });
 
-        // Кнопка для выбора даты
         mDateButton = view.findViewById(R.id.book_date);
         updateDate();
         mDateButton.setOnClickListener(new View.OnClickListener() {
@@ -124,7 +138,7 @@ public class BookFragment extends Fragment {
             }
         });
 
-        mReadedCheckBox = view.findViewById(R.id.book_readed);
+        mReadedCheckBox = view.findViewById(R.id.book_reader);
         mReadedCheckBox.setChecked(mBook.isReaded());
         mReadedCheckBox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
@@ -134,28 +148,22 @@ public class BookFragment extends Fragment {
             }
         });
 
-        // Настройка кнопки отправки отчёта
         mReportButton = view.findViewById(R.id.book_report);
         if (mReportButton != null) {
             mReportButton.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    // Создаём неявный интент с действием ACTION_SEND
                     Intent intent = new Intent(Intent.ACTION_SEND);
                     intent.setType("text/plain");
                     intent.putExtra(Intent.EXTRA_TEXT, getBookReport());
                     intent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.book_report_subject));
 
-                    // Проверяем, есть ли приложения для обработки интента
                     if (getActivity() != null) {
                         PackageManager packageManager = getActivity().getPackageManager();
                         if (intent.resolveActivity(packageManager) != null) {
-                            // Создаём диалог выбора приложения
                             Intent chooserIntent = Intent.createChooser(intent, getString(R.string.send_report));
-                            // Запускаем выбор
                             startActivity(chooserIntent);
                         } else {
-                            // Сообщаем пользователю, что нет подходящих приложений
                             Toast.makeText(getActivity(),
                                     "Нет приложений для отправки сообщений",
                                     Toast.LENGTH_SHORT).show();
@@ -165,57 +173,63 @@ public class BookFragment extends Fragment {
             });
         }
 
-        // Новая кнопка для поиска книги в браузере
-        mSearchButton = view.findViewById(R.id.book_search);
-        if (mSearchButton != null) {
-            mSearchButton.setOnClickListener(new View.OnClickListener() {
+        // ========== НАСТРОЙКА КАМЕРЫ ==========
+        mPhotoButton = view.findViewById(R.id.book_camera);
+        mPhotoView = view.findViewById(R.id.book_photo);
+
+// Создаём интент для камеры
+        final Intent captureImage = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+
+        // Проверяем, можно ли сделать фото
+        PackageManager packageManager = getActivity().getPackageManager();
+        boolean canTakePhoto = mPhotoFile != null && captureImage.resolveActivity(packageManager) != null;
+
+        if (canTakePhoto) {
+            // Создаём URI для сохранения фото
+            Uri uri;
+            if (Build.VERSION.SDK_INT < 24) {
+                uri = Uri.fromFile(mPhotoFile);
+            } else {
+                // ИСПРАВЛЕНО: используем строку вместо BuildConfig
+                uri = FileProvider.getUriForFile(getActivity(),
+                        "ru.anikeeva.bookdepository.provider",
+                        mPhotoFile);
+            }
+            captureImage.putExtra(MediaStore.EXTRA_OUTPUT, uri);
+
+            mPhotoButton.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    searchBookInBrowser();
+                    // Проверяем разрешение на камеру
+                    if (ActivityCompat.checkSelfPermission(getActivity(),
+                            Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                        ActivityCompat.requestPermissions(getActivity(),
+                                new String[]{Manifest.permission.CAMERA},
+                                REQUEST_CAMERA_PERMISSION);
+                    } else {
+                        startActivityForResult(captureImage, REQUEST_PHOTO);
+                    }
                 }
             });
+        } else {
+            // Если камера недоступна, отключаем кнопку
+            mPhotoButton.setEnabled(false);
         }
+
+        // Отображаем существующее фото (если есть)
+        updatePhotoView();
+        // ========== КОНЕЦ НАСТРОЙКИ КАМЕРЫ ==========
 
         return view;
     }
 
-    private void searchBookInBrowser() {
-        // Проверяем, что активность существует
-        if (getActivity() == null) {
-            return;
-        }
-
-        // Получаем название книги
-        String bookTitle = mBook.getTitle();
-
-        // Проверяем, что название не пустое
-        if (bookTitle == null || bookTitle.trim().isEmpty()) {
-            Toast.makeText(getActivity(),
-                    "Сначала введите название книги",
-                    Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        // Кодируем название книги для URL (заменяем пробелы на %20)
-        String encodedTitle = Uri.encode(bookTitle.trim());
-
-        // Формируем URL для поиска
-        String searchUrl = "https://www.google.com/search?q=" + encodedTitle;
-        Uri webPage = Uri.parse(searchUrl);
-
-        // Создаём Intent для открытия браузера
-        Intent intent = new Intent(Intent.ACTION_VIEW, webPage);
-
-        // Проверяем, есть ли приложения для обработки Intent (браузер)
-        PackageManager packageManager = getActivity().getPackageManager();
-        if (intent.resolveActivity(packageManager) != null) {
-            startActivity(intent);
-            Log.d(TAG, "Открыт поиск в браузере: " + searchUrl);
+    private void updatePhotoView() {
+        if (mPhotoFile == null || !mPhotoFile.exists()) {
+            mPhotoView.setImageDrawable(null);
         } else {
-            // Если нет браузера, показываем сообщение
-            Toast.makeText(getActivity(),
-                    "Не найдено приложение для открытия браузера",
-                    Toast.LENGTH_SHORT).show();
+            Bitmap bitmap = PictureUtils.getScaledBitmap(
+                    mPhotoFile.getPath(), getActivity());
+            mPhotoView.setImageBitmap(bitmap);
         }
     }
 
@@ -225,12 +239,10 @@ public class BookFragment extends Fragment {
     }
 
     private String getBookReport() {
-        // Проверяем, что активность существует
         if (getActivity() == null) {
             return "";
         }
 
-        // Определяем статус прочтения
         String readedString;
         if (mBook.isReaded()) {
             readedString = getString(R.string.book_report_readed);
@@ -238,12 +250,10 @@ public class BookFragment extends Fragment {
             readedString = getString(R.string.book_report_unreaded);
         }
 
-        // Форматируем дату в удобочитаемый вид (используем android.text.format.DateFormat)
         String dateString = android.text.format.DateFormat
                 .getDateFormat(getActivity())
                 .format(mBook.getDate());
 
-        // Формируем отчёт с использованием форматной строки
         String report = getString(R.string.book_report,
                 mBook.getTitle(),
                 dateString,
@@ -259,10 +269,39 @@ public class BookFragment extends Fragment {
             return;
         }
         if (requestCode == REQUEST_DATE) {
-            Date date = (Date) data
-                    .getSerializableExtra(DatePickerFragment.EXTRA_DATE);
+            Date date = (Date) data.getSerializableExtra(DatePickerFragment.EXTRA_DATE);
             mBook.setDate(date);
             updateDate();
+        } else if (requestCode == REQUEST_PHOTO) {
+            // Обновляем отображение фото после создания снимка
+            updatePhotoView();
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions,
+                                           int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_CAMERA_PERMISSION) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                // Разрешение получено - запускаем камеру заново
+                Intent captureImage = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                Uri uri;
+                if (Build.VERSION.SDK_INT < 24) {
+                    uri = Uri.fromFile(mPhotoFile);
+                } else {
+                    // ИСПРАВЛЕНО: используем строку вместо BuildConfig
+                    uri = FileProvider.getUriForFile(getActivity(),
+                            "ru.anikeeva.bookdepository.provider",
+                            mPhotoFile);
+                }
+                captureImage.putExtra(MediaStore.EXTRA_OUTPUT, uri);
+                startActivityForResult(captureImage, REQUEST_PHOTO);
+            } else {
+                Toast.makeText(getActivity(),
+                        "Для добавления фото требуется разрешение на камеру",
+                        Toast.LENGTH_SHORT).show();
+            }
         }
     }
 
